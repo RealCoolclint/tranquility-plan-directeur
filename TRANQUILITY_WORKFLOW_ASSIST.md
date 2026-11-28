@@ -3,6 +3,7 @@
 *Créé le 30 mai 2026 — Mis à jour le 30 mai 2026 (soir) — I3 Launcher*
 *Mis à jour le 17 octobre 2026 — consultation du labo R&D au mini-plan (D155, D157)*
 *Mis à jour le 28 novembre 2026 — contexte BackUpFlow (V1 gelée, cap V2, D338 → D344)*
+*Mis à jour le 28 novembre 2026 (après-midi) — point d'étape n°1 : règles transverses, Launcher archivé (D345 → D362)*
 
 ---
 
@@ -133,10 +134,17 @@ Au démarrage d'une session sur une app spécifique, JARVIS charge le contexte d
 - Versioning : format `V1.JJ.MM.AA`
 - Un seul push GitHub par opération, toujours via `saveConfig()` dans le renderer
 - Toujours lire les fichiers avant d'écrire un prompt Cursor
+- Utilisateur de référence (D356) : n'importe quel membre de l'équipe sauf ADMIN, nouvel arrivant compris ; question à se poser : « s'en sert-il sans aide ? »
+- Point d'étape (D345) : sur demande, suivre `TRANQUILITY_PROTOCOLE_POINT_ETAPE.md` ; jamais de conclusion sur le seul Plan
+- Google Flow abandonné (D361) : aucune consigne Flow ne s'applique ; outil de création choisi au cas par cas
+- Réécriture de document volumineux (Plan, Carnet) : par script à partir du texte intégral, vérification de la présence de toutes les décisions, en attendant le découpage (D362)
+- Écart à corriger lors d'une prochaine passe : la mention « Space Mono (labels techniques) » ci-dessus contredit la règle « zéro police monospace visible » de la Design Reference
 
 ---
 
 ### LAUNCHER
+> **Archivé (D355, 28/11/2026)** : version 0 de RENDEZVOUS, qui reprend toutes ses fonctions. Contexte conservé pour l'historique, ne plus le charger au démarrage.
+
 **Repo :** `RealCoolclint/Launcher`
 **Chemin local :** `~/Documents/GitHub/Launcher` (ancien SSD abandonné le 04/07/2026)
 **Nature :** App Electron — hub central de la suite
