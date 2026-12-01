@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRANQUILITY SUITE · OÙ EN EST-ON</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+/* Croquis hors ligne : tokens recopiés de tranquility-core.css (la vraie page importera le fichier) */
+:root{
+  --bg-void:#000000; --bg-primary:#0a0f1e; --bg-secondary:#0f172a; --bg-tertiary:#1e293b; --bg-elevated:#283548;
+  --text-primary:#f0f4ff; --text-secondary:#94a3b8; --text-tertiary:#8896aa;
+  --accent:#2563eb; --accent-light:rgba(37,99,235,0.15); --success:#10b981; --success-light:rgba(16,185,129,0.12);
+  --warning:#f59e0b; --warning-light:rgba(245,158,11,0.12);
+  --border:rgba(255,255,255,0.08); --border-hover:rgba(255,255,255,0.18);
+  --radius:6px; --radius-md:10px; --radius-lg:16px; --radius-full:9999px;
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.6); --transition:250ms cubic-bezier(0.4,0,0.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg-void);color:var(--text-primary);font-family:'Lato',sans-serif}
+#sky{position:fixed;inset:0;z-index:0}
+main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:56px 40px 80px}
+.eyebrow{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--text-tertiary)}
+h1{font-weight:300;font-size:44px;letter-spacing:.18em;text-transform:uppercase;margin:10px 0 18px}
+h2{font-weight:700;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--text-secondary);margin:0 0 22px;display:flex;align-items:center;gap:14px}
+h2::after{content:"";flex:1;height:1px;background:var(--border)}
+.cap{font-size:19px;line-height:1.6;color:var(--text-secondary);max-width:760px;font-weight:300}
+.cap strong{color:var(--text-primary);font-weight:400}
+section{margin-top:64px}
+.reveal{opacity:0;transform:translateY(12px);transition:opacity 900ms cubic-bezier(0.4,0,0.2,1),transform 900ms cubic-bezier(0.4,0,0.2,1)}
+.reveal.on{opacity:1;transform:none}
+
+/* indicateurs */
+.gauges{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;margin-top:36px}
+.gauge{background:rgba(10,15,30,.86);padding:20px 20px 18px}
+.gauge .lbl{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--text-tertiary)}
+.gauge .val{font-size:34px;font-weight:300;margin:10px 0 6px;letter-spacing:.04em}
+.gauge .val.small{font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.4;margin-top:12px}
+.gauge .sub{font-size:13px;color:var(--text-secondary);line-height:1.45}
+.dot{display:inline-block;width:7px;height:7px;border-radius:var(--radius-full);margin-right:8px;vertical-align:middle}
+.g-ok{background:var(--success)} .g-build{background:var(--accent)} .g-warn{background:var(--warning)}
+
+/* trajectoire */
+.traj{position:relative;border:1px solid var(--border);border-radius:var(--radius-lg);background:rgba(10,15,30,.7);padding:24px 24px 18px}
+.traj svg{width:100%;height:auto;display:block;overflow:visible}
+.path-done{fill:none;stroke:var(--text-primary);stroke-width:1.6;stroke-linecap:round}
+.path-todo{fill:none;stroke:var(--text-tertiary);stroke-width:1.4;stroke-dasharray:2 7;stroke-linecap:round}
+.ms circle.m{fill:var(--bg-primary);stroke:var(--text-primary);stroke-width:1.4;cursor:pointer;transition:r var(--transition),fill var(--transition)}
+.ms.future circle.m{stroke:var(--text-tertiary);stroke-dasharray:2 2}
+.ms:hover circle.m{fill:var(--text-primary)}
+.ms text{font-family:'Lato',sans-serif;fill:var(--text-secondary);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.ms text.date{fill:var(--text-tertiary);font-size:10px}
+.ms text.t{fill:var(--text-primary);font-weight:700}
+.today circle.core{fill:var(--warning)}
+.today circle.pulse{fill:none;stroke:var(--warning);animation:pulse 2.6s cubic-bezier(0.4,0,0.2,1) infinite}
+@keyframes pulse{0%{r:6;opacity:.9}100%{r:26;opacity:0}}
+.today text{fill:var(--warning);font-size:11px;letter-spacing:.24em;font-weight:700;font-family:'Lato',sans-serif}
+.phase rect{fill:none;stroke:var(--border)}
+.phase text{font-family:'Lato',sans-serif;font-size:10px;letter-spacing:.26em;fill:var(--text-tertiary);text-transform:uppercase}
+.phase text.n{fill:var(--text-secondary);font-weight:700}
+.phase.now rect{stroke:rgba(245,158,11,.35)}
+.phase.now text.n{fill:var(--warning)}
+.tip{position:absolute;pointer-events:none;background:var(--bg-tertiary);border:1px solid var(--border-hover);border-radius:var(--radius);padding:10px 14px;font-size:13px;line-height:1.5;color:var(--text-secondary);max-width:280px;opacity:0;transition:opacity var(--transition);box-shadow:var(--shadow-lg)}
+.tip b{display:block;color:var(--text-primary);font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
+
+/* outils */
+.door{display:flex;align-items:center;gap:22px;border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 22px;margin-bottom:22px;background:linear-gradient(90deg,var(--accent-light),rgba(10,15,30,.7) 60%);cursor:pointer;transition:border-color var(--transition)}
+.door:hover{border-color:var(--border-hover)}
+.door .k{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-tertiary)}
+.lanes{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}
+.lane .lh{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-tertiary);padding:0 2px 10px;border-bottom:1px solid var(--border);margin-bottom:12px;position:relative}
+.lane .lh::before{content:attr(data-n);color:var(--text-secondary);font-weight:700;margin-right:6px}
+.card{background:rgba(15,23,42,.82);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 13px 13px;margin-bottom:10px;cursor:pointer;transition:border-color var(--transition),transform var(--transition),background var(--transition)}
+.card:hover{border-color:var(--border-hover);transform:translateY(-2px);background:rgba(30,41,59,.85)}
+.card .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.patch{width:34px;height:34px;flex:none;border-radius:var(--radius-full);border:2px solid var(--warning);display:grid;place-items:center;font-size:10px;font-weight:900;letter-spacing:.06em;color:var(--warning);background:radial-gradient(circle at 50% 35%,var(--bg-elevated),var(--bg-void))}
+.card .name{font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.card .promise{font-size:13px;line-height:1.5;color:var(--text-secondary)}
+.state{display:inline-flex;align-items:center;margin-top:12px;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+.s-ok{color:var(--success)} .s-build{color:var(--text-primary)} .s-pause{color:var(--text-tertiary)}
+.s-build .dot{background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:glow 2.4s cubic-bezier(0.4,0,0.2,1) infinite}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(37,99,235,.7)}100%{box-shadow:0 0 0 9px rgba(37,99,235,0)}}
+.s-pause .dot{background:transparent;border:1px solid var(--text-tertiary)}
+.card.paused{opacity:.62}
+.aside{margin-top:18px;display:flex;gap:12px;align-items:stretch}
+.aside .lbl{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-tertiary);border-right:1px solid var(--border);padding-left:10px}
+.aside .card{width:260px;margin:0}
+.future{margin-top:26px}
+.future .row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fcard{border:1px dashed var(--border-hover);border-radius:var(--radius-md);padding:14px;color:var(--text-secondary);font-size:13px;line-height:1.5}
+.fcard b{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-primary);margin-bottom:6px}
+
+/* nouvelles */
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.new{border-top:1px solid var(--border-hover);padding-top:16px}
+.new .d{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--warning)}
+.new p{font-size:15px;line-height:1.6;color:var(--text-secondary);margin:10px 0 0;font-weight:300}
+.new p strong{color:var(--text-primary);font-weight:700}
+
+/* fiche */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity var(--transition);z-index:5}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;height:100%;width:min(460px,92vw);background:var(--bg-secondary);border-left:1px solid var(--border-hover);z-index:6;transform:translateX(100%);transition:transform 400ms cubic-bezier(0.4,0,0.2,1);padding:40px 34px;overflow:auto}
+.sheet.on{transform:none}
+.sheet .patch{width:72px;height:72px;font-size:16px;border-width:3px}
+.sheet h3{font-size:26px;font-weight:300;letter-spacing:.2em;text-transform:uppercase;margin:20px 0 4px}
+.sheet .motto{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--warning)}
+.sheet .motto i{font-style:normal;color:var(--text-tertiary);letter-spacing:.14em;text-transform:none}
+.sheet .big{font-size:18px;line-height:1.55;font-weight:300;margin:24px 0}
+.sheet dl{margin:0}
+.sheet dt{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-tertiary);margin-top:20px}
+.sheet dd{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--text-secondary)}
+.close{position:absolute;top:18px;right:20px;background:none;border:1px solid var(--border);color:var(--text-secondary);border-radius:var(--radius);padding:7px 12px;font-family:'Lato',sans-serif;font-size:10px;letter-spacing:.24em;text-transform:uppercase;cursor:pointer;transition:border-color var(--transition)}
+.close:hover{border-color:var(--border-hover)}
+footer{margin-top:70px;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--text-tertiary);display:flex;justify-content:space-between}
+@media (max-width:1000px){.lanes{grid-template-columns:repeat(2,1fr)}.gauges{grid-template-columns:repeat(2,1fr)}.news,.future .row{grid-template-columns:1fr}}
+
+/* ===== Croquis 3 : ajouts ===== */
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.btn{background:transparent;border:1px solid var(--border-hover);color:var(--text-secondary);border-radius:var(--radius-full);padding:10px 18px;font-family:'Lato',sans-serif;font-size:10px;letter-spacing:.26em;text-transform:uppercase;cursor:pointer;transition:border-color var(--transition),color var(--transition),background var(--transition)}
+.btn:hover{border-color:var(--text-secondary);color:var(--text-primary)}
+.btn.on{background:var(--text-primary);color:var(--bg-primary);border-color:var(--text-primary)}
+.gauge{cursor:pointer;transition:background var(--transition);position:relative}
+.gauge:hover{background:rgba(30,41,59,.9)}
+.gauge.sel{background:rgba(30,41,59,.95)}
+.gauge.sel::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--text-primary)}
+.gauge .more{position:absolute;top:18px;right:18px;font-size:16px;font-weight:300;color:var(--text-tertiary);transition:transform var(--transition)}
+.gauge.sel .more{transform:rotate(45deg);color:var(--text-primary)}
+.drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows 400ms cubic-bezier(0.4,0,0.2,1)}
+.drawer.on{grid-template-rows:1fr}
+.drawer>div{overflow:hidden}
+.drawer .in{border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius-md) var(--radius-md);background:rgba(15,23,42,.9);padding:22px 24px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.ditem b{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px}
+.ditem span{font-size:13px;color:var(--text-secondary);line-height:1.5}
+.dlead{font-size:15px;line-height:1.6;color:var(--text-secondary);font-weight:300;margin:0 0 14px;max-width:760px}
+.count{font-size:40px;font-weight:300;letter-spacing:.08em}
+.link{background:none;border:none;padding:0;color:var(--text-primary);font-family:'Lato',sans-serif;font-size:10px;letter-spacing:.26em;text-transform:uppercase;cursor:pointer;border-bottom:1px solid var(--border-hover);padding-bottom:3px;margin-top:14px;transition:border-color var(--transition)}
+.link:hover{border-color:var(--text-primary)}
+.ms{cursor:pointer}
+.ms.sel circle.m{fill:var(--text-primary);r:8}
+.stop{display:flex;align-items:center;gap:20px;border-top:1px solid var(--border);margin-top:16px;padding-top:16px}
+.stop .txt{flex:1}
+.stop .d{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--text-tertiary)}
+.stop .t{font-size:14px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;margin:4px 0}
+.stop .s{font-size:14px;color:var(--text-secondary);line-height:1.5}
+.arrows{display:flex;gap:8px}
+.arrows .btn{padding:9px 14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips .k{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--text-tertiary);margin-right:4px}
+.chips .btn{padding:8px 13px;font-size:9.5px}
+.match{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--text-tertiary);margin-left:auto}
+.card,.door{transition:opacity 400ms cubic-bezier(0.4,0,0.2,1),filter 400ms cubic-bezier(0.4,0,0.2,1),border-color var(--transition),transform var(--transition),background var(--transition)}
+.dim{opacity:.14 !important;filter:grayscale(1)}
+.fcard{cursor:pointer;transition:border-color var(--transition)}
+.fcard:hover{border-color:var(--text-secondary)}
+.fcard .why{display:grid;grid-template-rows:0fr;transition:grid-template-rows 350ms cubic-bezier(0.4,0,0.2,1)}
+.fcard.on .why{grid-template-rows:1fr}
+.fcard .why>div{overflow:hidden}
+.fcard .why p{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-tertiary)}
+.new{cursor:pointer}
+.new:hover p strong{text-decoration:underline;text-decoration-color:var(--border-hover);text-underline-offset:4px}
+.about h3{margin-top:8px}
+.about .pr{display:grid;gap:14px;margin-top:22px}
+.about .pr div{border-left:2px solid var(--warning);padding-left:14px}
+.about .pr b{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
+.about .pr span{font-size:14px;color:var(--text-secondary);line-height:1.55}
+/* ===== Croquis 4 : trajectoires ===== */
+#tree{width:100%;height:auto;display:block;font-family:'Lato',sans-serif}
+#tree .grid{stroke:var(--border)}
+#tree .mo{fill:var(--text-tertiary);font-size:9px;letter-spacing:.2em;text-transform:uppercase}
+#tree .todayline{stroke:var(--warning);stroke-opacity:.5;stroke-dasharray:2 4}
+#tree .todaylbl{fill:var(--warning);font-size:9.5px;letter-spacing:.26em;font-weight:700}
+#tree .hit{fill:transparent;cursor:pointer}
+#tree .rn{fill:var(--text-primary);font-size:11px;font-weight:900;letter-spacing:.16em}
+#tree .rb{fill:var(--text-tertiary);font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+#tree .ft{fill:var(--text-tertiary);font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+#tree .seg{stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;transition:stroke-dashoffset 1800ms cubic-bezier(0.4,0,0.2,1)}
+#tree.grown .seg{stroke-dashoffset:0}
+#tree .row .seg{transition-delay:var(--d)}
+#tree .seg.on{stroke:var(--success);stroke-width:3}
+#tree .seg.build{stroke:var(--accent);stroke-width:3}
+#tree.grown .seg.build{stroke-dasharray:8 6;stroke-dashoffset:0;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+#tree .seg.pause{stroke:var(--text-tertiary);stroke-width:1.2;stroke-opacity:.6}
+#tree.grown .seg.fut{stroke-dasharray:2 6}
+#tree .seg.fut{stroke:var(--text-secondary);stroke-width:1.4;stroke-opacity:.7}
+#tree .seg.faint{stroke-opacity:.3}
+#tree .node{fill:var(--bg-primary);stroke:var(--warning);stroke-width:1.6}
+#tree .na{fill:var(--warning);font-size:7.5px;font-weight:900;letter-spacing:.04em;pointer-events:none}
+#tree .ev rect{fill:var(--bg-primary);stroke:var(--text-primary);stroke-width:1.2}
+#tree .ev{cursor:pointer}
+#tree .endtick{stroke:var(--text-tertiary);stroke-width:2}
+#tree .kin{fill:none;stroke:var(--warning);stroke-width:1.2;stroke-opacity:.8}
+#tree .kin.fut{stroke-dasharray:3 4;stroke-opacity:.6}
+#tree .kinl{fill:var(--warning);font-size:8.5px;letter-spacing:.2em;fill-opacity:.85}
+#tree .conv{fill:none;stroke:var(--text-primary);stroke-opacity:.08;stroke-width:1}
+#tree .convpt{fill:var(--text-primary)}
+#tree .convlbl{fill:var(--text-secondary);font-size:8.5px;letter-spacing:.22em}
+#tree .pn{fill:none;stroke:var(--text-tertiary)}
+#tree .row,#tree .kin,#tree .kinl,#tree .conv{transition:opacity var(--transition)}
+#tree.focus .row:not(.hi){opacity:.22}
+#tree.focus .kin,#tree.focus .kinl{opacity:.25}
+#tree .row.hi .rn{fill:var(--warning)}
+.legend{display:flex;flex-wrap:wrap;gap:22px;align-items:center;border-top:1px solid var(--border);margin-top:10px;padding-top:14px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--text-secondary)}
+.legend i{display:inline-block;width:22px;height:0;margin-right:8px;vertical-align:middle;border-top:3px solid}
+.lg-on{border-color:var(--success)!important}.lg-build{border-color:var(--accent)!important;border-top-style:dashed!important}
+.lg-pause{border-top-width:1px!important;border-color:var(--text-tertiary)!important}.lg-fut{border-top:2px dotted var(--text-secondary)!important}.lg-link{border-color:var(--warning)!important;border-top-width:1px!important}
+.legend em{margin-left:auto;font-style:normal;color:var(--text-tertiary);letter-spacing:.16em}
+.born{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-tertiary);margin-top:10px}
+.sheet .char{font-size:14px;color:var(--warning);margin:18px 0 0;line-height:1.5}
+.civil{display:grid;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:8px}
+.civil div{background:var(--bg-secondary);padding:10px 14px}
+.civil span{display:block;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:3px}
+.civil b{font-weight:400;font-size:13.5px;color:var(--text-primary);line-height:1.5}
+.mk{display:flex;gap:12px;padding:3px 0}.mk span{min-width:96px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-tertiary);padding-top:3px}
+
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+
+  <header class="reveal">
+    <div class="eyebrow">Relevé du 1er décembre 2026</div>
+    <div class="head">
+      <h1 style="margin-bottom:0">Tranquility Suite</h1>
+      <button class="btn" id="aboutBtn">Qu'est-ce que la Tranquility Suite ?</button>
+    </div>
+    <div class="gauges" id="gauges">
+      <div class="gauge" data-g="ok"><span class="more">+</span><div class="lbl">En service</div><div class="val">6</div><div class="sub"><span class="dot g-ok"></span>outils utilisés au quotidien ou à la demande</div></div>
+      <div class="gauge" data-g="build"><span class="more">+</span><div class="lbl">En construction</div><div class="val">2</div><div class="sub"><span class="dot g-build"></span>CAPCOM et RENDEZVOUS</div></div>
+      <div class="gauge" data-g="services"><span class="more">+</span><div class="lbl">Services utilisateurs</div><div class="val">4</div><div class="sub">et d'autres équipes prévues</div></div>
+      <div class="gauge" data-g="next"><span class="more">+</span><div class="lbl">Prochaine étape</div><div class="val small">2 décembre</div><div class="sub">Premier direct avec CAPCOM</div></div>
+      <div class="gauge" data-g="watch"><span class="more">+</span><div class="lbl">À surveiller</div><div class="val">2</div><div class="sub"><span class="dot g-warn"></span>points d'attention ce mois-ci</div></div>
+    </div>
+    <div class="drawer" id="drawer"><div><div class="in" id="drawerIn"></div></div></div>
+  </header>
+
+  <section class="reveal">
+    <h2>Les trajectoires</h2>
+    <div class="traj" id="traj">
+      <svg viewBox="0 0 1160 640" id="tree"></svg>
+      <div class="tip" id="tip"></div>
+      <div class="legend">
+        <span><i class="lg-on"></i>En service</span><span><i class="lg-build"></i>En construction</span><span><i class="lg-pause"></i>En pause</span><span><i class="lg-fut"></i>À venir</span><span><i class="lg-link"></i>Filiation</span>
+        <em>Survolez une trajectoire, cliquez pour faire connaissance</em>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal" id="tools">
+    <h2>Les outils, au fil du travail</h2>
+    <div class="toolbar">
+      <div class="chips" id="fState"><span class="k">État</span></div>
+      <div class="chips" id="fWho"><span class="k">Pour qui</span></div>
+      <div class="match" id="match"></div>
+    </div>
+    <div class="door" data-app="RENDEZVOUS">
+      <div class="patch">RDV</div>
+      <div style="flex:1">
+        <div class="k">La porte d'entrée</div>
+        <div class="name" style="font-size:14px;font-weight:900;letter-spacing:.18em;margin:4px 0">RENDEZVOUS</div>
+        <div class="promise" style="color:var(--text-secondary);font-size:14px">Un seul endroit pour découvrir les outils, s'inscrire et recevoir ceux de son métier.</div>
+      </div>
+      <div class="state s-build"><span class="dot"></span>En construction</div>
+    </div>
+    <div class="lanes" id="lanes"></div>
+    <div class="aside" id="aside"></div>
+    <div class="future">
+      <h2 style="margin-top:34px">Dans les cartons</h2>
+      <div class="row">
+        <div class="fcard"><b>Le parc matériel</b>Savoir de partout quel matériel est où, libre ou réservé.<div class="why"><div><p>Aujourd'hui, on vérifie à la main avant chaque tournage. Ce projet sera conçu avec le futur responsable technique de l'équipe.</p></div></div></div>
+        <div class="fcard"><b>La livraison</b>Déposer la vidéo finie : le rangement, le nom et le suivi se font tout seuls.<div class="why"><div><p>Toutes les vidéos, de tous les services, suivraient le même chemin jusqu'à leur mise en ligne.</p></div></div></div>
+        <div class="fcard"><b>La lumière du studio</b>Allumer une ambiance complète en un geste, quelle que soit la marque des projecteurs.<div class="why"><div><p>Un premier essai est prévu sur deux marques de projecteurs, en lien avec les travaux du Studio A.</p></div></div></div>
+        <div class="fcard"><b>L'espace disque</b>Voir d'un coup d'œil où sont les données et quand un disque va saturer.<div class="why"><div><p>Les mesures seraient relevées à chaque sauvegarde, sans geste supplémentaire.</p></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>Cette semaine</h2>
+    <div class="news">
+      <div class="new" data-app="CAPCOM"><div class="d">Mercredi 2 décembre</div><p><strong>CAPCOM fait son premier direct.</strong> La régie parlera à l'oreille de six personnes, sur leurs propres téléphones, pendant le talk de la rédaction.</p></div>
+      <div class="new" data-app="COVENANT"><div class="d">Fin novembre</div><p><strong>Autorisations signées sur iPad, sur le tournage.</strong> Avec COVENANT, plus de formulaire papier à scanner ni à classer.</p></div>
+      <div class="new" data-app="RENDEZVOUS"><div class="d">En cours</div><p><strong>RENDEZVOUS se prépare à accueillir.</strong> Objectif : qu'un nouvel arrivant trouve et installe ses outils seul, dès son premier jour.</p></div>
+    </div>
+  </section>
+
+  <footer><span>Croquis 4 · 01.12.2026 · contenus à valider</span><span>Tranquility Suite · Phase Gemini</span></footer>
+</main>
+
+<div class="veil" id="veil"></div>
+<aside class="sheet" id="sheet" aria-hidden="true">
+  <button class="close" id="close">Fermer</button>
+  <div id="sheetIn"></div>
+</aside>
+
+<script>
+const APPS = {
+  CODEX:{ab:"CDX",lane:0,st:"ok",motto:"EX UNO DUO",tr:"D'un seul, deux",p:"Le script devient en un clic un texte prêt pour le prompteur et une fiche pour le montage.",who:"La rédaction vidéo, les techniciens au prompteur, les monteurs.",before:"Deux documents remis en forme à la main pour chaque script, avec le risque d'oublier une consigne.",now:"On dépose le script, les deux documents sortent prêts à l'emploi.",where:"En service depuis septembre 2026, utilisé pour tous les scripts de la rédaction vidéo."},
+  MANIFEST:{ab:"MNF",lane:1,st:"ok",motto:"ANTE OMNIA PARARE",tr:"Avant tout, préparer",p:"La feuille de service du tournage se fabrique toute seule à partir du planning.",who:"Les équipes de tournage, les opérations spéciales, la direction artistique.",before:"Une feuille de service recopiée et mise en page à chaque tournage.",now:"Le planning est déjà rempli : la feuille sort en quelques secondes.",where:"En service. Prochaine étape : l'étendre à toute l'équipe."},
+  COVENANT:{ab:"CVN",lane:2,st:"ok",motto:"FIDES SCRIPTA MANET",tr:"La parole écrite demeure",p:"Les autorisations de tournage se signent sur iPad et partent directement aux archives.",who:"Les équipes de tournage, les journalistes, les opérations spéciales, les réseaux sociaux.",before:"Des formulaires papier, à signer, scanner, nommer et classer.",now:"Signature au doigt sur place, document nommé et archivé automatiquement.",where:"En service. Une relecture juridique des formulaires est prévue avant de l'ouvrir à tout le média."},
+  CAPCOM:{ab:"CPC",lane:2,st:"build",motto:"ALTA ET CLARA",tr:"Fort et clair",p:"La régie parle à l'oreille de l'équipe pendant le tournage, avec les téléphones de chacun.",who:"La régie, les techniciens et les présentateurs en plateau.",before:"Une conversation WhatsApp partagée et un écouteur par personne, sans canaux séparés.",now:"La régie choisit à qui elle parle ; l'équipe peut répondre par messages courts.",where:"En construction. Premier direct le 2 décembre 2026."},
+  READBACK:{ab:"RDB",lane:2,st:"pause",motto:"À DÉFINIR",tr:"",p:"Un prompteur maison, synchronisé entre plusieurs écrans.",who:"Les présentateurs et les techniciens en studio.",before:"Un seul iPad relié au prompteur, sans synchronisation entre caméras.",now:"Pas encore : le projet est en pause.",where:"En pause, réexamen fin février 2027."},
+  BACKUPFLOW:{ab:"BKF",lane:3,st:"ok",motto:"NULLA DATA PEREUNT",tr:"Aucune donnée ne se perd",p:"Aucun rush perdu : chaque tournage est mis à l'abri en plusieurs exemplaires.",who:"Toute personne qui revient d'un tournage.",before:"Des copies faites à la main, sur des disques différents selon les personnes, sans preuve que tout est arrivé.",now:"Une copie locale, une copie personnelle, une copie déportée et un lien de partage, dans le même geste.",where:"En service tous les jours depuis février 2026. Le premier outil de la Suite. Une nouvelle version, plus guidée, est en préparation."},
+  TRANSPORTER:{ab:"TRP",lane:4,st:"pause",motto:"RECTE ET CELERITER",tr:"Correctement et rapidement",p:"Un projet de montage complet s'envoie en un lien, sans clé USB.",who:"Les monteurs, la direction artistique, les prestataires extérieurs.",before:"Clés USB, disques prêtés, transferts en ligne au hasard des habitudes.",now:"Pas encore pour l'équipe : l'outil est en pause.",where:"En pause, des corrections de sûreté sont prévues avant le déploiement."},
+  REVIEWER:{ab:"RVW",lane:5,st:"ok",motto:"NIHIL NISI PROBATUM",tr:"Rien qui ne soit validé",p:"Les montages se relisent en ligne, avec des commentaires posés à la seconde près.",who:"Les rédacteurs, les responsables éditoriaux, les opérations spéciales, les réseaux sociaux.",before:"Des retours par e-mail, flous sur le moment exact à corriger.",now:"Chaque remarque est attachée à son instant dans la vidéo.",where:"En service, utilisé notamment par la rédaction web."},
+  ARK:{ab:"ARK",lane:6,st:"pause",motto:"MEMORIA MANET",tr:"La mémoire demeure",p:"Les projets livrés sont rangés, allégés et marqués comme archivés.",who:"Les équipes de montage.",before:"Des projets terminés qui encombrent les disques, sans trace claire de ce qui a été produit.",now:"Pas encore : l'outil est à repenser.",where:"En pause, à reconcevoir."},
+  ROVER:{ab:"ROV",lane:-1,st:"ok",motto:"EXPLORA ET REFER",tr:"Explore et rapporte",p:"Un lien collé, un clic : la vidéo du web est là, au bon format.",who:"Toute personne qui a besoin d'une référence ou d'un contenu à réutiliser.",before:"Des sites douteux, des formats imprévisibles, des captures d'écran faute de mieux.",now:"Le fichier arrive propre, au bon standard.",where:"En service, encore peu connu."},
+  RENDEZVOUS:{ab:"RDV",lane:-2,st:"build",motto:"HIC OMNIA INCIPIUNT",tr:"Ici tout commence",p:"Un seul endroit pour découvrir les outils, s'inscrire et recevoir ceux de son métier.",who:"Tous les services qui travaillent avec la vidéo.",before:"Des outils installés à la main, un par un, en demandant à leur créateur.",now:"Chaque métier reçoit sa sélection d'outils, prête à l'emploi.",where:"En construction. L'espace administrateur est prêt ; prochaine étape, accueillir un nouvel arrivant seul."}
+};
+const WHO = {
+  "Équipes vidéo":["BACKUPFLOW","TRANSPORTER","MANIFEST","REVIEWER","ARK","ROVER","COVENANT","CAPCOM","READBACK","RENDEZVOUS"],
+  "Rédaction vidéo":["CODEX","TRANSPORTER","REVIEWER","ARK","ROVER","COVENANT","CAPCOM","READBACK","RENDEZVOUS"],
+  "Rédaction web et print":["REVIEWER","COVENANT","RENDEZVOUS"],
+  "Réseaux sociaux":["REVIEWER","COVENANT","RENDEZVOUS"],
+  "Opérations spéciales":["REVIEWER","COVENANT","MANIFEST","RENDEZVOUS"],
+  "Direction artistique":["REVIEWER","TRANSPORTER","ROVER","MANIFEST","RENDEZVOUS"]
+};
+const LANES=["Écrire","Préparer","Tourner","Sauvegarder","Monter","Valider","Archiver"];
+const ST={ok:["s-ok","En service"],build:["s-build","En construction"],pause:["s-pause","En pause"]};
+const $=id=>document.getElementById(id);
+
+function card(n){const a=APPS[n],s=ST[a.st];return `<div class="card ${a.st==='pause'?'paused':''}" data-app="${n}"><div class="top"><div class="patch">${a.ab}</div><div class="name">${n}</div></div><div class="promise">${a.p}</div><div class="born" data-b="${n}"></div><div class="state ${s[0]}"><span class="dot ${a.st==='ok'?'g-ok':''}"></span>${s[1]}</div></div>`}
+$('lanes').innerHTML=LANES.map((l,i)=>`<div class="lane"><div class="lh" data-n="0${i+1}">${l}</div>${Object.keys(APPS).filter(k=>APPS[k].lane===i).map(card).join('')}</div>`).join('');
+$('aside').innerHTML=`<div class="lbl">À tout moment</div>${card('ROVER')}`;
+
+/* ---------- filtres ---------- */
+let fState="all",fWho="all";
+$('fState').insertAdjacentHTML('beforeend',[["all","Tous"],["ok","En service"],["build","En construction"],["pause","En pause"]].map(([k,l])=>`<button class="btn ${k==='all'?'on':''}" data-s="${k}">${l}</button>`).join(''));
+$('fWho').insertAdjacentHTML('beforeend',`<button class="btn on" data-w="all">Tous les services</button>`+Object.keys(WHO).map(w=>`<button class="btn" data-w="${w}">${w}</button>`).join(''));
+function applyFilter(){let n=0;document.querySelectorAll('#tools [data-app]').forEach(el=>{const k=el.dataset.app,a=APPS[k];const ok=(fState==='all'||a.st===fState)&&(fWho==='all'||WHO[fWho].includes(k));el.classList.toggle('dim',!ok);if(ok)n++});
+ document.querySelectorAll('#fState .btn').forEach(b=>b.classList.toggle('on',b.dataset.s===fState));document.querySelectorAll('#fWho .btn').forEach(b=>b.classList.toggle('on',b.dataset.w===fWho));
+ $('match').textContent=(fState==='all'&&fWho==='all')?'':n+(n>1?' outils correspondent':' outil correspond')}
+$('fState').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){fState=b.dataset.s;applyFilter()}});
+$('fWho').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){fWho=b.dataset.w;applyFilter()}});
+function goTools(state){fState=state;fWho='all';applyFilter();$('tools').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ---------- fiches ---------- */
+const sheet=$('sheet'),veil=$('veil');
+function show(html){$('sheetIn').innerHTML=html;sheet.classList.add('on');veil.classList.add('on');sheet.setAttribute('aria-hidden','false');sheet.scrollTop=0}
+function openApp(n){const a=APPS[n],b=(typeof BIO!=='undefined')&&BIO[n];show(`<div class="patch">${a.ab}</div><h3>${n}</h3><div class="motto">${a.motto}${a.tr?` <i>· ${a.tr}</i>`:''}</div>${b?`<p class="char">${b.char}</p>`:''}<p class="big">${a.p}</p>${b?`<div class="civil"><div><span>Naissance</span><b>${b.bornTxt}</b></div><div><span>Signe particulier</span><b>${b.mark}</b></div><div><span>Famille</span><b>${b.kin}</b></div></div>`:''}<dl><dt>Pour qui</dt><dd>${a.who}</dd><dt>Avant</dt><dd>${a.before}</dd><dt>Maintenant</dt><dd>${a.now}</dd><dt>Où en est-il</dt><dd>${a.where}</dd>${b?`<dt>Moments clés</dt><dd>${b.ev.map(e=>`<div class="mk"><span>${new Date(e[0]).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span>${e[1]}</div>`).join('')}</dd>`:''}</dl>`)}
+function shut(){sheet.classList.remove('on');veil.classList.remove('on');sheet.setAttribute('aria-hidden','true')}
+document.addEventListener('click',e=>{if(e.target.closest('.sheet,.btn,.gauge,.link'))return;const c=e.target.closest('[data-app]');if(c)openApp(c.dataset.app)});
+veil.onclick=shut;$('close').onclick=shut;document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+$('aboutBtn').onclick=()=>show(`<div class="about"><div class="eyebrow">À propos</div><h3>Tranquility Suite</h3>
+<p class="big">Une suite d'outils de production vidéo, conçus sur le terrain, qui prennent en charge le travail répétitif et les risques d'erreur, pour rendre du temps au travail créatif, de l'écriture du script à la vidéo livrée.</p>
+<div class="pr"><div><b>Le bon réglage est déjà fait</b><span>Chaque outil arrive prêt à l'emploi. Personne n'a à se souvenir de la bonne façon de faire : elle est intégrée.</span></div>
+<div><b>Une seule façon de faire, pour tous</b><span>Les mêmes noms de fichiers, les mêmes étapes, les mêmes vérifications, quelle que soit la personne aux commandes.</span></div>
+<div><b>Rien ne se passe en silence</b><span>Quand quelque chose coince, l'outil le dit en clair et indique quoi faire.</span></div></div>
+<dl><dt>Pourquoi ces noms</dt><dd>Chaque outil porte un nom, un écusson et une devise latine, à la manière des missions spatiales des années 60 : des missions courtes, précises, qui préparent la suivante.</dd>
+<dt>Les phases</dt><dd>Mercury a posé les fondations. Gemini consolide les outils et les ouvre à d'autres services. Apollo marquera l'ouverture à tous.</dd>
+<dt>Née où</dt><dd>Dans les studios de L'Étudiant, en février 2026, avec un premier outil de sauvegarde des tournages.</dd></dl></div>`);
+
+/* ---------- jauges ---------- */
+const DEADLINE=new Date('2026-12-02T10:30:00Z');
+function countdown(){const ms=DEADLINE-new Date();if(ms<=0)return"C'est parti";const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h>=48?`Dans ${Math.round(h/24)} jours`:`Dans ${h} h ${String(m).padStart(2,'0')}`}
+const G={
+ ok:()=>`<p class="dlead">Six outils servent déjà, chaque jour ou à la demande. Le plus ancien sauvegarde les tournages depuis février 2026.</p><div class="dgrid">${Object.keys(APPS).filter(k=>APPS[k].st==='ok').map(k=>`<div class="ditem"><b>${k}</b><span>${APPS[k].p}</span></div>`).join('')}</div><button class="link" data-go="ok">Les voir parmi les outils</button>`,
+ build:()=>`<p class="dlead">Deux outils sont en train de naître. L'un équipe les tournages, l'autre ouvrira la Suite à tous les services.</p><div class="dgrid">${Object.keys(APPS).filter(k=>APPS[k].st==='build').map(k=>`<div class="ditem"><b>${k}</b><span>${APPS[k].where}</span></div>`).join('')}</div><button class="link" data-go="build">Les voir parmi les outils</button>`,
+ services:()=>`<p class="dlead">Quatre services utilisent déjà au moins un outil. Deux autres ont leur sélection prête, qui leur sera ouverte avec RENDEZVOUS.</p><div class="dgrid">
+ <div class="ditem"><b>Équipes vidéo</b><span>Sauvegarde, feuilles de service, autorisations, relecture.</span></div>
+ <div class="ditem"><b>Rédaction vidéo</b><span>Scripts transformés pour le prompteur et le montage.</span></div>
+ <div class="ditem"><b>Rédaction web</b><span>Relecture des montages en ligne.</span></div>
+ <div class="ditem"><b>Opérations spéciales</b><span>Autorisations signées et validation des montages.</span></div>
+ <div class="ditem" style="opacity:.6"><b>Réseaux sociaux · prévu</b><span>Relecture et autorisations.</span></div>
+ <div class="ditem" style="opacity:.6"><b>Direction artistique · prévu</b><span>Relecture, envoi de projets, récupération de vidéos.</span></div></div>`,
+ next:()=>`<div style="display:flex;gap:40px;align-items:center;flex-wrap:wrap"><div><div class="lbl" style="font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--text-tertiary)">Mercredi 2 décembre · 11 h 30 · Studio A</div><div class="count" id="cd">${countdown()}</div></div><p class="dlead" style="flex:1;margin:0">Le talk de la rédaction sera le premier direct piloté avec CAPCOM : la régie parlera à l'oreille de l'équipe, sur les téléphones de chacun. Une solution de secours est prête si besoin.</p></div><button class="link" data-open="CAPCOM">Découvrir CAPCOM</button>`,
+ watch:()=>`<div class="dgrid"><div class="ditem"><b>Une équipe réduite en décembre</b><span>Moins de temps pour les nouveautés : la priorité va aux outils qui servent déjà.</span></div><div class="ditem"><b>Le Studio A attend ses travaux</b><span>Certains essais en studio sont reportés jusqu'à leur programmation.</span></div></div>`
+};
+let curG=null,cdT=null;
+$('gauges').addEventListener('click',e=>{const g=e.target.closest('.gauge');if(!g)return;const k=g.dataset.g;document.querySelectorAll('.gauge').forEach(x=>x.classList.remove('sel'));clearInterval(cdT);
+ if(curG===k){curG=null;$('drawer').classList.remove('on');return}
+ curG=k;g.classList.add('sel');$('drawerIn').innerHTML=G[k]();$('drawer').classList.add('on');if(k==='next')cdT=setInterval(()=>{const c=$('cd');if(c)c.textContent=countdown()},30000)});
+$('drawerIn').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTools(b.dataset.go);const o=e.target.closest('[data-open]');if(o)openApp(o.dataset.open)});
+
+/* ---------- trajectoires (généalogie) ---------- */
+const BIO = {
+  BACKUPFLOW:{born:"2026-02-15",bornTxt:"15 février 2026",char:"L'aîné, le gardien. Ne dort jamais, ne perd rien.",mark:"Le seul à servir chaque jour depuis le tout premier.",kin:"Premier de la famille. Son savoir-faire de copie sera transmis à ARK et à Transporter.",
+    seg:[["2026-02-15","T","on"],["T","F","fut"]],ev:[["2026-02-15","Mise en service"],["2026-06-12","Version 1"],["2026-11-27","Une version plus guidée se prépare"]],futTxt:"Une version plus guidée"},
+  TRANSPORTER:{born:"2026-03-15",bornTxt:"mars 2026",char:"Le coursier. Rapide, mais il attend d'être tout à fait sûr de lui avant de repartir.",mark:"Envoie un projet de montage entier en un seul lien.",kin:"Héritera du savoir-faire de copie de BackUpFlow.",
+    seg:[["2026-03-15","2026-04-09","on"],["2026-04-09","T","pause"],["T","F","fut"]],ev:[["2026-03-15","Naissance"],["2026-04-09","Mis au repos"]],futTxt:"Retour après corrections"},
+  LAUNCHER:{born:"2026-03-20",bornTxt:"mars 2026",char:"Le pionnier. Il a ouvert la voie, puis passé le relais.",mark:"Le premier à réunir tous les outils en un seul endroit.",kin:"Ancêtre de RENDEZVOUS, à qui il a transmis son rôle.",
+    seg:[["2026-03-20","2026-06-06","on"],["2026-06-06","2026-11-28","pause"]],ev:[["2026-03-20","Naissance"],["2026-11-28","Passe le relais à RENDEZVOUS"]],end:"2026-11-28"},
+  REVIEWER:{born:"2026-03-30",bornTxt:"mars 2026",char:"Le relecteur exigeant. Rien ne lui échappe, à la seconde près.",mark:"Son allure sert de modèle à toute la famille.",kin:"Présent dans la sélection de presque tous les services.",
+    seg:[["2026-03-30","T","on"]],ev:[["2026-03-30","Naissance"],["2026-07-14","Dernière mise à neuf"]]},
+  MANIFEST:{born:"2026-03-30",bornTxt:"mars 2026",char:"L'organisé. Tout est prêt avant que l'équipe arrive.",mark:"Une feuille de service en quelques secondes.",kin:"Travaille main dans la main avec le planning de l'équipe.",
+    seg:[["2026-03-30","T","on"],["T","F","fut"]],ev:[["2026-03-30","Naissance"]],futTxt:"Ouvert à toute l'équipe"},
+  ARK:{born:"2026-03-31",bornTxt:"mars 2026",char:"L'archiviste. La mémoire de la maison, qui se prépare à renaître.",mark:"Range et allège les projets terminés.",kin:"Héritera du savoir-faire de copie de BackUpFlow.",
+    seg:[["2026-03-31","2026-04-09","on"],["2026-04-09","T","pause"],["T","F","fut"]],ev:[["2026-03-31","Naissance"]],futTxt:"À réinventer"},
+  COVENANT:{born:"2026-04-11",bornTxt:"avril 2026",char:"Le notaire de terrain. Une signature, et la parole est gardée.",mark:"Fonctionne même sans réseau, au milieu d'un tournage.",kin:"Le plus voyageur de la famille : journalistes, réseaux sociaux, opérations spéciales.",
+    seg:[["2026-04-11","2026-06-06","build"],["2026-06-06","T","on"]],ev:[["2026-04-11","Imaginé"],["2026-06-06","Mise en service"],["2026-11-26","Signé sur le tournage Schmidt"]]},
+  ROVER:{born:"2026-06-02",bornTxt:"juin 2026",char:"L'explorateur discret. Part chercher, rapporte propre.",mark:"Né et lancé en trois jours.",kin:"Indépendant : il sert à tout moment, hors de la chaîne.",
+    seg:[["2026-06-02","2026-06-04","build"],["2026-06-04","T","on"]],ev:[["2026-06-04","Mise en service"]]},
+  RENDEZVOUS:{born:"2026-06-14",bornTxt:"juin 2026",char:"Le lieu de rassemblement. Il accueillera toute la famille.",mark:"Chaque service y trouvera sa sélection d'outils.",kin:"Héritier de Launcher. Tous les autres le rejoindront.",
+    seg:[["2026-06-14","T","build"],["T","F","fut"]],ev:[["2026-06-14","Premiers plans"],["2026-06-25","Un kit par métier"],["2026-11-20","Espace administrateur prêt"]],futTxt:"Ouverture à l'équipe"},
+  READBACK:{born:"2026-07-17",bornTxt:"juillet 2026",char:"Le souffleur. Endormi pour l'instant, il attend son heure.",mark:"Fera défiler le texte sur plusieurs écrans à la fois.",kin:"Lira directement les scripts préparés par CODEX.",
+    seg:[["2026-07-17","2026-07-20","build"],["2026-07-20","T","pause"],["T","F","fut"]],ev:[["2026-07-17","Premiers pas"]],futTxt:"Réveil prévu fin février"},
+  CODEX:{born:"2026-09-20",bornTxt:"septembre 2026",char:"Le traducteur. D'un script, il fait deux.",mark:"Adopté par la rédaction dès sa sortie.",kin:"Préparera le texte que READBACK fera défiler.",
+    seg:[["2026-09-20","2026-09-24","build"],["2026-09-24","T","on"]],ev:[["2026-09-24","Mise en service"]]},
+  CAPCOM:{born:"2026-11-06",bornTxt:"novembre 2026",char:"Le benjamin, la voix de la régie. Fort et clair.",mark:"Construit en moins d'un mois pour un direct.",kin:"Le dernier-né, et déjà le plus attendu.",
+    seg:[["2026-11-06","T","build"],["T","F","fut"]],ev:[["2026-11-06","Naissance"],["2026-12-02","Premier direct"]],futTxt:"Version stable"}
+};
+APPS.LAUNCHER={ab:"LCH",lane:-3,st:"pause",motto:"INITIUM EST DIMIDIUM FACTI",tr:"Commencer, c'est faire la moitié du chemin",p:"Le premier lanceur de la Suite, aujourd'hui retiré.",who:"L'équipe vidéo, à ses débuts.",before:"Des outils dispersés, sans point de rassemblement.",now:"Retiré. Son rôle a été repris par RENDEZVOUS.",where:"Archivé en novembre 2026."};
+const ORDER=["BACKUPFLOW","TRANSPORTER","LAUNCHER","REVIEWER","MANIFEST","ARK","COVENANT","ROVER","RENDEZVOUS","READBACK","CODEX","CAPCOM"];
+const PROJ=["Le parc matériel","La livraison","La lumière du studio","L'espace disque"];
+const tree=$('tree'),T0=new Date("2026-02-01"),T1=new Date("2027-01-01"),XL=210,XT=930,XF=1120,TODAYD=new Date("2026-12-01");
+const X=d=>{if(d==="T")d=TODAYD;else if(d==="F")return XF;else d=new Date(d);return XL+(d-T0)/(T1-T0)*(XT-XL)};
+const xT=X("T"),ROW=36,Y0=86,yOf=i=>Y0+i*ROW;
+let t=`<defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="var(--text-primary)" stop-opacity=".0"/><stop offset="1" stop-color="var(--text-primary)" stop-opacity=".5"/></linearGradient></defs>`;
+// phases
+const pM=X("2026-04-09");
+t+=`<g class="phase"><rect x="${XL}" y="16" width="${pM-XL}" height="26" rx="6"/><text x="${XL+10}" y="33" class="n">Mercury</text></g>
+<g class="phase now"><rect x="${pM+6}" y="16" width="${xT-pM-6}" height="26" rx="6"/><text x="${pM+18}" y="33" class="n">Gemini</text><text x="${pM+84}" y="33">consolidation · nous y sommes</text></g>
+<g class="phase"><rect x="${xT+6}" y="16" width="${XF-xT+10}" height="26" rx="6"/><text x="${xT+18}" y="33" class="n">Apollo</text><text x="${xT+84}" y="33">à venir</text></g>`;
+// mois
+const MO=["Fév","Mars","Avr","Mai","Juin","Juil","Août","Sept","Oct","Nov","Déc"];
+MO.forEach((m,i)=>{const x=X(`2026-${String(i+2).padStart(2,'0')}-01`);t+=`<line x1="${x}" y1="56" x2="${x}" y2="${yOf(ORDER.length+PROJ.length)}" class="grid"/><text x="${x+4}" y="66" class="mo">${m}</text>`});
+// aujourd'hui
+t+=`<line x1="${xT}" y1="50" x2="${xT}" y2="${yOf(ORDER.length+PROJ.length)}" class="todayline"/><text x="${xT}" y="${yOf(ORDER.length+PROJ.length)+16}" class="todaylbl" text-anchor="middle">AUJOURD'HUI</text>`;
+// convergence vers RENDEZVOUS
+const yR=yOf(ORDER.indexOf("RENDEZVOUS")),cvX=XF-6;
+ORDER.forEach((k,i)=>{if(k==="LAUNCHER"||k==="RENDEZVOUS")return;const st=APPS[k].st;if(st==="pause"&&k!=="TRANSPORTER"&&k!=="ARK"&&k!=="READBACK")return;const y=yOf(i);t+=`<path class="conv" d="M${xT+40} ${y} C ${xT+120} ${y}, ${cvX-70} ${yR}, ${cvX} ${yR}"/>`});
+t+=`<circle cx="${cvX}" cy="${yR}" r="5" class="convpt"/><text x="${cvX+2}" y="${yR-14}" class="convlbl" text-anchor="end">TOUTE LA FAMILLE RÉUNIE</text>`;
+// lignées
+ORDER.forEach((k,i)=>{
+  const b=BIO[k],y=yOf(i),bx=X(b.born);
+  let g=`<g class="row" data-app="${k}" style="--d:${i*120}ms"><rect x="0" y="${y-17}" width="1160" height="34" class="hit"/>`;
+  g+=`<text x="16" y="${y-1}" class="rn">${k}</text><text x="16" y="${y+12}" class="rb">${/^\d/.test(b.bornTxt)?"Né le":"Né en"} ${b.bornTxt}</text>`;
+  b.seg.forEach(([s,e,kind])=>{g+=`<line x1="${X(s)}" y1="${y}" x2="${X(e)}" y2="${y}" class="seg ${kind}"/>`});
+  if(b.futTxt)g+=`<text x="${xT+12}" y="${y-6}" class="ft">${b.futTxt}</text>`;
+  b.ev.forEach(([d,l])=>{const x=X(d);if(d===b.born)return;g+=`<g class="ev" data-tip="${l}"><rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" transform="rotate(45 ${x} ${y})"/></g>`});
+  g+=`<g class="ev birth" data-tip="Naissance · ${b.bornTxt}"><circle cx="${bx}" cy="${y}" r="11" class="node"/><text x="${bx}" y="${y+3}" class="na" text-anchor="middle">${APPS[k].ab}</text></g>`;
+  if(b.end){const ex=X(b.end);g+=`<line x1="${ex}" y1="${y-6}" x2="${ex}" y2="${y+6}" class="endtick"/>`}
+  g+=`</g>`;t+=g;
+});
+// filiations
+const yL=yOf(ORDER.indexOf("LAUNCHER")),xE=X("2026-11-28");
+t+=`<path class="kin" d="M${xE} ${yL} C ${xE+18} ${yL}, ${xE-18} ${yR}, ${xE} ${yR}"/><text x="${xE-14}" y="${yR-10}" class="kinl" text-anchor="end">LAUNCHER PASSE LE RELAIS</text>`;
+const yB=yOf(0);[["TRANSPORTER"],["ARK"]].forEach(([k])=>{const y=yOf(ORDER.indexOf(k)),x=xT+150;t+=`<path class="kin fut" d="M${x-30} ${yB} C ${x} ${yB}, ${x-20} ${y}, ${x+10} ${y}"/>`});
+t+=`<text x="${XF}" y="${yB+18}" class="kinl" text-anchor="end">TRANSMET SON SAVOIR-FAIRE</text>`;
+const yC=yOf(ORDER.indexOf("CODEX")),yRB=yOf(ORDER.indexOf("READBACK"));
+t+=`<path class="kin fut" d="M${xT+150} ${yC} C ${xT+190} ${yC}, ${xT+160} ${yRB}, ${xT+200} ${yRB}"/><text x="${XF}" y="${yRB+18}" class="kinl" text-anchor="end">CODEX LUI PRÉPARERA SES TEXTES</text>`;
+// projets
+PROJ.forEach((p,j)=>{const y=yOf(ORDER.length+j);t+=`<g class="proj"><text x="16" y="${y+4}" class="rb">${p}</text><line x1="${xT+60}" y1="${y}" x2="${XF}" y2="${y}" class="seg fut faint"/><circle cx="${xT+60}" cy="${y}" r="3" class="pn"/></g>`});
+tree.setAttribute('viewBox',`0 0 1160 ${yOf(ORDER.length+PROJ.length)+30}`);
+tree.innerHTML=t;
+// interactions
+const tip=$('tip'),trajEl=$('traj');
+tree.querySelectorAll('.ev').forEach(e=>{e.addEventListener('mouseenter',()=>{tip.innerHTML=`<b>${e.closest('.row').dataset.app}</b>${e.dataset.tip}`;const r=trajEl.getBoundingClientRect(),c=e.getBoundingClientRect();tip.style.left=Math.min(r.width-300,Math.max(10,c.left-r.left-20))+'px';tip.style.top=(c.top-r.top+20)+'px';tip.style.opacity=1});e.addEventListener('mouseleave',()=>tip.style.opacity=0)});
+tree.querySelectorAll('.row').forEach(r=>{r.addEventListener('mouseenter',()=>tree.classList.add('focus')||r.classList.add('hi'));r.addEventListener('mouseleave',()=>{tree.classList.remove('focus');r.classList.remove('hi')})});
+setTimeout(()=>tree.classList.add('grown'),300);
+
+document.querySelectorAll('.born').forEach(el=>{const b=BIO[el.dataset.b];if(b)el.textContent=(/^\d/.test(b.bornTxt)?'Né le ':'Né en ')+b.bornTxt});
+/* ---------- cartons ---------- */
+document.querySelectorAll('.fcard').forEach(f=>f.addEventListener('click',()=>f.classList.toggle('on')));
+
+/* ---------- apparition ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- ciel ---------- */
+const cv=$('sky'),cx=cv.getContext('2d');let W,H,stars=[];
+function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;stars=Array.from({length:180},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.1*devicePixelRatio+.2,a:Math.random(),v:.04+Math.random()*.08}))}
+function draw(){cx.fillStyle='#000000';cx.fillRect(0,0,W,H);const g=cx.createRadialGradient(W*.75,H*.1,0,W*.75,H*.1,W*.7);g.addColorStop(0,'rgba(37,99,235,0.10)');g.addColorStop(1,'rgba(10,15,30,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ stars.forEach(s=>{s.x-=s.v;if(s.x<0)s.x=W;s.a+=(Math.random()-.5)*.04;s.a=Math.max(.15,Math.min(.9,s.a));cx.fillStyle=`rgba(240,244,255,${s.a*.6})`;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill()});requestAnimationFrame(draw)}
+addEventListener('resize',size);size();draw();
+
+</script>
+</body>
+</html>
