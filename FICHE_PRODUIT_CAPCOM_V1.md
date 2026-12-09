@@ -40,7 +40,7 @@ On s'en sortait. Mais un direct, ça ne pardonne pas le « on s'en sortait ».
 
 ## CE QU'ELLE FAIT
 
-**Parler à la bonne personne, au bon moment** — jusqu'à six canaux nommés (TECHNIQUE, PLATEAU, RÉALISATION…), une touche TOUS, et une touche PARLER sur chaque fiche pour s'adresser à une seule personne.
+**Parler à la bonne personne, au bon moment** — CAPCOM démarre avec trois canaux prêts à l'emploi (1 TECHNICIENS, 2 PRÉSENTATRICE, 3 RÉALISATION), que la régie peut renommer ou compléter jusqu'à six, une touche TOUS, et une touche PARLER sur chaque fiche pour s'adresser à une seule personne.
 
 **Choisir sa façon de parler** — en PUSH TO TALK (on parle tant qu'on maintient la touche) ou en CONTINU (on enclenche, on coupe). La touche Option bascule de l'un à l'autre, le clavier reste actif quoi qu'il arrive.
 
@@ -71,7 +71,7 @@ CAPCOM vit pendant le tournage, au moment où tout se joue. Il ne produit aucun 
      ┌───────────┬───────┴───────┬────────────────┐
      ▼           ▼               ▼                ▼
   Canal 1     Canal 2        Canal 3          Parole
- TECHNIQUE    PLATEAU      RÉALISATION      individuelle
+TECHNICIENS PRÉSENTATRICE   RÉALISATION      individuelle
      │           │        (écoute élargie)        │
      ▼           ▼               ▼                ▼
           [Téléphones du plateau + écouteurs]
@@ -161,4 +161,4 @@ C'est la première app de la Suite pensée pour le moment le plus tendu d'un tou
 
 ---
 
-*Fiche produit · CAPCOM · V1.0 · Tranquility Suite · Cellule Vidéo L'Étudiant · 8 décembre 2026*
+*Fiche produit · CAPCOM · V1.1 · Tranquility Suite · Cellule Vidéo L'Étudiant · 8 décembre 2026*
