@@ -3,6 +3,7 @@
 *Créé le 30 mai 2026 — Mis à jour le 30 mai 2026 (soir) — I3 Launcher*
 *Mis à jour le 17 octobre 2026 — consultation du labo R&D au mini-plan (D155, D157)*
 *Mis à jour le 28 novembre 2026 — contexte BackUpFlow (V1 gelée, cap V2, D338 → D344)*
+*Mis à jour le 14 décembre 2026 — contexte BackUpFlow : réglages Monday locaux, plus de clé dans le code (D416 → D418)*
 *Mis à jour le 28 novembre 2026 (après-midi) — point d'étape n°1 : règles transverses, Launcher archivé (D345 → D362)*
 
 ---
@@ -182,6 +183,11 @@ Au démarrage d'une session sur une app spécifique, JARVIS charge le contexte d
 - V1 : le multicam suit une chaîne différente (pas de Gofile, `overwrite: true`)
 - NAS via SMB ; Wi-Fi des studios robuste mais contrôlé par l'app en V2
 - Mail admin toujours en copie, même si ce n'est pas lui qui lance
+
+**Réglages Monday (D416 → D418) :**
+- Clé API et Board ID vivent dans les Paramètres de chaque Mac (`~/.backupflow/settings.json`), jamais dans le code ni sur GitHub ; la clé est rangée dans Bitwarden
+- Tableau de la saison 26-27 : `5105735084` ; après chaque bascule du 8 octobre, vérifier le nom affiché par TESTER LA CONNEXION
+- Sans clé : BKF-401 (catalogue `docs/BACKUPFLOW_CODES.md`) ; clé refusée : message vague sans code (polish)
 
 **Fragilités connues (V1, acceptées jusqu'à la V2) :**
 - Sans compression, filet D334 : originaux vers le NAS (`bca26b2`, non testé au Studio)
