@@ -4,6 +4,7 @@
 *Mis à jour le 17 octobre 2026 — consultation du labo R&D au mini-plan (D155, D157)*
 *Mis à jour le 28 novembre 2026 — contexte BackUpFlow (V1 gelée, cap V2, D338 → D344)*
 *Mis à jour le 14 décembre 2026 — contexte BackUpFlow : réglages Monday locaux, plus de clé dans le code (D416 → D418)*
+*Mis à jour le 18 décembre 2026 — contexte GUIDO (D419 → D421)*
 *Mis à jour le 28 novembre 2026 (après-midi) — point d'étape n°1 : règles transverses, Launcher archivé (D345 → D362)*
 
 ---
@@ -257,6 +258,26 @@ Au démarrage d'une session sur une app spécifique, JARVIS charge le contexte d
 **Fragilités connues :**
 - Chrome fetch agressif → toujours `{ cache: 'no-cache' }` sur le fetch profils
 - Safari autocomplete Mac Contacts → attributs `name` à nommer avec des tirets (ex: `manager-contact`)
+
+---
+
+### GUIDO
+**Repo :** `RealCoolclint/guido` (public)
+**Nature :** App web (GitHub Pages, `https://realcoolclint.github.io/guido/`), un seul `index.html`
+**Rôle :** Conducteur d'émission (Word, .txt, .md) → fiches d'animateur 10 × 15 cm à imprimer et découper (talk, interviews multicam)
+**Devise :** *RECTO CURSU* · Codes GDO (`docs/GUIDO_CODES.md`)
+
+**Particularités :**
+- Code écrit directement par JARVIS le 17/12 (exception de délai, D419) : toute évolution repasse par Cursor, avec un audit Design Reference et Workflow Captif à l'ouverture du prochain chantier
+- Lecture du .docx dans le navigateur avec JSZip (cdnjs) : sans Internet, GDO-601 et on colle le texte
+- La fiche imprimée est un objet papier (fond blanc assumé) ; l'interface reste sombre
+- Découpage mesuré dans un conteneur caché, avec une marge de sécurité d'une ligne et demie (l'impression espace plus que l'écran)
+- Impression : 3 fiches par A4 (2 debout, 1 couchée et tournée), ou 1 en haut à droite ; marge 5 mm ; échelle 100 % obligatoire
+
+**Fragilités connues :**
+- Jamais de `zoom` CSS sur l'aperçu : il fausse la mesure du découpage
+- Au-delà de 5 mm de marge, retour automatique à 2 fiches par A4
+- Identité visuelle absente (patch, splash, ouverture) : à faire avant toute communication large (D421)
 
 ---
 

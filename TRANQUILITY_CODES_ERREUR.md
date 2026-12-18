@@ -59,6 +59,7 @@ Exemple : `CPC-103`, `BKF-501`.
 | **RDV** | RENDEZVOUS | ✅ validé — couvre aussi SIGNAL, fonction de l'admin de RENDEZVOUS (D200) |
 | **CDX** | CODEX | ✅ validé |
 | **CPC** | CAPCOM *(ex-VOXLOOP, ex-préfixe VXL)* | ✅ en service (V0, 06/11/2026) |
+| **GDO** | GUIDO | ✅ en service (V0, 17/12/2026, D419) |
 
 *Apps en projet (Cargo, Hatch, logiciel de livraison, boîte à outils Premiere et ses modules, dont DOWNLINK, ex-CAPCOM) : préfixe attribué à la création de leur fiche produit. Toute nouvelle app entre dans ce registre en même temps que dans le registre de flotte.*
 
