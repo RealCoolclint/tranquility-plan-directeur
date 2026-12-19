@@ -4,7 +4,7 @@
 *Mis à jour le 17 octobre 2026 — consultation du labo R&D au mini-plan (D155, D157)*
 *Mis à jour le 28 novembre 2026 — contexte BackUpFlow (V1 gelée, cap V2, D338 → D344)*
 *Mis à jour le 14 décembre 2026 — contexte BackUpFlow : réglages Monday locaux, plus de clé dans le code (D416 → D418)*
-*Mis à jour le 18 décembre 2026 — contexte GUIDO (D419 → D421)*
+*Mis à jour le 19 décembre 2026 — contexte GUIDO (D419 → D427)*
 *Mis à jour le 28 novembre 2026 (après-midi) — point d'étape n°1 : règles transverses, Launcher archivé (D345 → D362)*
 
 ---
@@ -263,21 +263,24 @@ Au démarrage d'une session sur une app spécifique, JARVIS charge le contexte d
 
 ### GUIDO
 **Repo :** `RealCoolclint/guido` (public)
-**Nature :** App web (GitHub Pages, `https://realcoolclint.github.io/guido/`), un seul `index.html`
-**Rôle :** Conducteur d'émission (Word, .txt, .md) → fiches d'animateur 10 × 15 cm à imprimer et découper (talk, interviews multicam)
-**Devise :** *RECTO CURSU* · Codes GDO (`docs/GUIDO_CODES.md`)
+**Nature :** App web (GitHub Pages, `https://realcoolclint.github.io/guido/`), un seul `index.html` · version `V0.18.12.26`
+**Rôle :** Conducteur d'émission (Word, .txt, .md) → fiches d'animateur 10 × 15 cm à imprimer, découper et scotcher sur une carte postale (talk, interviews multicam)
+**Devise :** *RECTO CURSU* · Codes GDO (`docs/GUIDO_CODES.md`) · document de référence : `conducteur_interview_geffray.docx` (58 lignes → 5 fiches)
 
 **Particularités :**
-- Code écrit directement par JARVIS le 17/12 (exception de délai, D419) : toute évolution repasse par Cursor, avec un audit Design Reference et Workflow Captif à l'ouverture du prochain chantier
-- Lecture du .docx dans le navigateur avec JSZip (cdnjs) : sans Internet, GDO-601 et on colle le texte
-- La fiche imprimée est un objet papier (fond blanc assumé) ; l'interface reste sombre
-- Découpage mesuré dans un conteneur caché, avec une marge de sécurité d'une ligne et demie (l'impression espace plus que l'écran)
-- Impression : 3 fiches par A4 (2 debout, 1 couchée et tournée), ou 1 en haut à droite ; marge 5 mm ; échelle 100 % obligatoire
+- Rien ne se perd (D422) : preuve « N lignes du script → M sur les fiches » à chaque rendu, GDO-503 si écart ; une partie vide devient un intertitre
+- Deux niveaux de titres (D424) : le plus haut niveau Word = thème, niveaux inférieurs et gras court = intertitres (`##` dans la zone 2) ; sans style de titre, le gras crée les thèmes
+- Texte en continu : un thème = trait + titre dans le flux, jamais seul en bas d'une fiche ; en-tête minimal (titre du document, « 03 / 09 »), pas de pied
+- Densité (D425) : questions 8 pt, contexte 7 pt, interligne 1,15, côtés 6 mm, bande scotch 6 mm (4 côtés ou haut et bas, D423), marge de sécurité d'une demi-ligne validée sur papier
+- La fiche est un objet papier (fond blanc, texte noir pur, Lato) ; elle neutralise les `p`, `span`, `li`, `b`, `small` de `tranquility-core.css` (couleur, taille, police)
+- Impression : 3 fiches par A4 (2 debout, 1 couchée et tournée) ou 1 en haut à droite ; marge 5 mm ; échelle 100 % obligatoire ; JSZip (cdnjs) avec empreinte d'intégrité
 
 **Fragilités connues :**
+- Le détecteur Impeccable de Cursor bloque les écritures : exceptions dans `.impeccable/config.json` uniquement, jamais créées par Cursor sans décision (D426)
 - Jamais de `zoom` CSS sur l'aperçu : il fausse la mesure du découpage
-- Au-delà de 5 mm de marge, retour automatique à 2 fiches par A4
-- Identité visuelle absente (patch, splash, ouverture) : à faire avant toute communication large (D421)
+- Au-delà de 5 mm de marge A4, 2 fiches par feuille (GDO-403)
+- Style Word « Titre » sans numéro = niveau 0 : tout le conducteur en un seul thème (en attente du modèle de conducteur officiel)
+- Pas encore de fiche produit ; identité visuelle absente (patch, splash, ouverture) : à faire avant toute communication large (D421)
 
 ---
 
