@@ -5,6 +5,7 @@
 *Mis à jour le 28 novembre 2026 — contexte BackUpFlow (V1 gelée, cap V2, D338 → D344)*
 *Mis à jour le 14 décembre 2026 — contexte BackUpFlow : réglages Monday locaux, plus de clé dans le code (D416 → D418)*
 *Mis à jour le 19 décembre 2026 — contexte GUIDO (D419 → D427)*
+*Mis à jour le 20 décembre 2026 — contexte GUIDO : identité visuelle, ouverture Mercury (D431 → D434)*
 *Mis à jour le 28 novembre 2026 (après-midi) — point d'étape n°1 : règles transverses, Launcher archivé (D345 → D362)*
 
 ---
@@ -263,7 +264,7 @@ Au démarrage d'une session sur une app spécifique, JARVIS charge le contexte d
 
 ### GUIDO
 **Repo :** `RealCoolclint/guido` (public)
-**Nature :** App web (GitHub Pages, `https://realcoolclint.github.io/guido/`), un seul `index.html` · version `V0.18.12.26`
+**Nature :** App web (GitHub Pages, `https://realcoolclint.github.io/guido/`), un seul `index.html` · version `V0.20.12.26` · fiche produit `FICHE_PRODUIT_GUIDO_V1.md` (D431)
 **Rôle :** Conducteur d'émission (Word, .txt, .md) → fiches d'animateur 10 × 15 cm à imprimer, découper et scotcher sur une carte postale (talk, interviews multicam)
 **Devise :** *RECTO CURSU* · Codes GDO (`docs/GUIDO_CODES.md`) · document de référence : `conducteur_interview_geffray.docx` (58 lignes → 5 fiches)
 
@@ -274,13 +275,16 @@ Au démarrage d'une session sur une app spécifique, JARVIS charge le contexte d
 - Densité (D425) : questions 8 pt, contexte 7 pt, interligne 1,15, côtés 6 mm, bande scotch 6 mm (4 côtés ou haut et bas, D423), marge de sécurité d'une demi-ligne validée sur papier
 - La fiche est un objet papier (fond blanc, texte noir pur, Lato) ; elle neutralise les `p`, `span`, `li`, `b`, `small` de `tranquility-core.css` (couleur, taille, police)
 - Impression : 3 fiches par A4 (2 debout, 1 couchée et tournée) ou 1 en haut à droite ; marge 5 mm ; échelle 100 % obligatoire ; JSZip (cdnjs) avec empreinte d'intégrité
+- Identité (D432 → D434) : `assets/PATCH_Guido.png` (maître), `assets/patch-guido-entete.png` (en-tête `.header-logo` et onglet), `assets/ambiance-guido.mp4` (fond `#0a0f1e`) ; ouverture Mercury copiée du modèle commun (version CODEX), masquée à l'impression ; tester en local par `python3 -m http.server 8000` (la CSP peut bloquer la vidéo en ouverture directe)
 
 **Fragilités connues :**
 - Le détecteur Impeccable de Cursor bloque les écritures : exceptions dans `.impeccable/config.json` uniquement, jamais créées par Cursor sans décision (D426)
 - Jamais de `zoom` CSS sur l'aperçu : il fausse la mesure du découpage
 - Au-delà de 5 mm de marge A4, 2 fiches par feuille (GDO-403)
 - Style Word « Titre » sans numéro = niveau 0 : tout le conducteur en un seul thème (en attente du modèle de conducteur officiel)
-- Pas encore de fiche produit ; identité visuelle absente (patch, splash, ouverture) : à faire avant toute communication large (D421)
+- Ouverture Mercury : défauts du modèle commun (flash sous l'écran d'ouverture, vidéo qui tourne cachée, pas de saut) à ne jamais corriger dans GUIDO seul (Loi 2, D434)
+- README et en-tête de `docs/GUIDO_CODES.md` en retard (version V0.18, « un thème = une nouvelle fiche »)
+- Absent de RENDEZVOUS : entrée à faire (carte, mise au format D411 du patch animé, affectations)
 
 ---
 
